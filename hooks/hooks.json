@@ -1,0 +1,40 @@
+{
+  "description": "에러 노트: 실패 기록과 해결법 제시, 성공 표시, 기록 누락 확인",
+  "hooks": {
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --no-project --python 3.12 \"${CLAUDE_PLUGIN_ROOT}/hooks/capture-error.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --no-project --python 3.12 \"${CLAUDE_PLUGIN_ROOT}/hooks/mark-success.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --no-project --python 3.12 \"${CLAUDE_PLUGIN_ROOT}/hooks/remind-unresolved.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

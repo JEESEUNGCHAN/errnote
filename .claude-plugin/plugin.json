@@ -1,0 +1,18 @@
+{
+  "name": "errnote",
+  "version": "1.0.0",
+  "description": "같은 에러를 대화마다 다르게 고치는 문제를 없애는 에러 노트. 한 번 정한 해결법을 내 PC의 노트에 남기고, 같은 에러가 나면 원인부터 확인하게 한 뒤 그 방법을 보여 준다.",
+  "author": {
+    "name": "JEESEUNGCHAN"
+  },
+  "repository": "https://github.com/JEESEUNGCHAN/errnote",
+  "license": "MIT",
+  "keywords": ["error", "memory", "hooks", "mcp", "debugging"],
+  "mcpServers": {
+    "errnote": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--no-project", "--python", "3.12", "--with", "mcp>=2.3,<3",
+               "${CLAUDE_PLUGIN_ROOT}/mcp_server/server.py"]
+    }
+  }
+}

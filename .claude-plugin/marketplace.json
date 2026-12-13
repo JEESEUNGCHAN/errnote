@@ -1,0 +1,13 @@
+{
+  "name": "errnote",
+  "owner": {
+    "name": "JEESEUNGCHAN"
+  },
+  "plugins": [
+    {
+      "name": "errnote",
+      "source": "./",
+      "description": "같은 에러를 대화마다 다르게 고치는 문제를 없애는 에러 노트 (Hook 3개, Skill 2개, MCP 도구 8개)"
+    }
+  ]
+}

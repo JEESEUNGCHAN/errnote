@@ -1,0 +1,10 @@
+{
+  "_설명": "실패로 끝나도 에러가 아닌 명령. 명령 시작 부분에 맞추는 정규식",
+  "ignore_commands": [
+    "^(grep|rg|egrep|fgrep)\\b",
+    "^(test|\\[)\\s",
+    "^(which|where|command -v|type)\\b",
+    "^git diff --quiet",
+    "^git rev-parse --verify"
+  ]
+}
