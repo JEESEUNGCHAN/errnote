@@ -61,3 +61,15 @@ def test_hidden_failure():
     assert not hidden_failure('python a.py; echo "exit=$?"', "done\nexit=0")
     assert not hidden_failure("cat build.log | tail", TB)
     assert not hidden_failure("python a.py", TB)
+
+
+def test_traceback_inside_a_line_is_not_a_failure():
+    # 실제로 난 오탐: 노트 DB를 조회해서 저장된 에러 원문이 한 줄로 출력됨. 명령은 성공함
+    out = ("11 | Exit code 1\\nTraceback (most recent call last):\\n  File \"<string>\", line 1\\n"
+           "ModuleNotFoundError: No module named 'nope'\nnotes_fts_docsize 3")
+    assert not hidden_failure('python3 -c "import sqlite3; ..."; echo done', out)
+    assert hidden_failure('python a.py; echo done', "log | Traceback (most recent call last)\n" + TB)
+    # 종료 코드도 줄 중간에 섞인 것은 보지 않는다
+    assert not hidden_failure('python q.py; echo done', "row: {'error_raw': 'Exit code 1 ...', 'status': 'error'}")
+    assert hidden_failure("yarn build 2>&1 | tail -3", "error Command failed with exit code 1.")
+    assert hidden_failure('node a.js; echo "exit=$?"', "Error: boom\nexit=1")

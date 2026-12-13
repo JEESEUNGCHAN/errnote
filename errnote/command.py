@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 
-from errnote.normalize import error_lines
+from errnote.normalize import error_lines, has_traceback
 
 NOISE_FILE = Path(__file__).resolve().parents[1] / "hooks" / "noise.json"
 _SPLIT = re.compile(r"\s*(?:&&|\|\||;|\n|(?<![|>&])\|(?!\|))\s*")
@@ -29,7 +29,10 @@ _ENV_ERROR = re.compile(
 # 실패해도 성공으로 끝나게 만드는 꼬리
 _MASKED = re.compile(r"(?:;|\n|\|\|)\s*(?:echo|true|printf|\"|\$LASTEXITCODE|git|ls|cat|Get-|Write-)|\|\s*(?:tail|head|tee|Select)|;\s*\S",
                      re.I)
-_FAILED_EXIT = re.compile(r"\bexit(?: ?code)?\s*[=:]?\s*(-?[1-9]\d*)\b", re.I)
+# 종료 코드: 줄 맨 앞("exit=1")이거나 failed/exited/returned 뒤("Command failed with exit code 1")일 때만.
+# 로그·DB를 출력해서 줄 중간에 섞인 "Exit code 1"은 아님
+_FAILED_EXIT = re.compile(r"^\s*(?:.*\b(?:failed|exited|returned)\b.*?)?\bexit(?: ?code)?\s*[=:]?\s*(-?[1-9]\d*)\b",
+                          re.I | re.M)
 
 
 def _parts(command: str) -> list[str]:
@@ -80,7 +83,7 @@ def main_program(command: str, error: str) -> str:
     if m:
         return m.group(1)
     progs = programs(command)
-    if "Traceback (most recent call last)" in error:
+    if has_traceback(error):
         return next((p for p in progs if p.startswith("python")), progs[0] if progs else "")
     return next((p for p in progs if p not in _LOOK and p.split()[0] not in _LOOK), progs[0] if progs else "")
 
@@ -102,7 +105,7 @@ def noise_reason(command: str, error: str, interrupted: bool = False) -> str | N
     if not lines:
         return "에러 줄이 없음"
     core = re.sub(r"^(?:cd\s+(?:\"[^\"]*\"|'[^']*'|\S+)\s*(?:&&|;)\s*)+", "", command.strip())
-    traceback = "Traceback (most recent call last)" in error
+    traceback = has_traceback(error)
     if not traceback:
         for pat in _noise_patterns():
             if re.search(pat, core):
@@ -131,7 +134,7 @@ def hidden_failure(command: str, output: str) -> bool:
     progs = programs(command)
     if all(p in _LOOK or p.split()[0] in _LOOK for p in progs):
         return False
-    if "Traceback (most recent call last)" in output and error_lines(output):
+    if has_traceback(output) and error_lines(output):
         return True
     if _FAILED_EXIT.search(output) and error_lines(output):
         return True

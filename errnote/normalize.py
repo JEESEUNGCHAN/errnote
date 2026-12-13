@@ -45,11 +45,20 @@ def _path_tag(path: str) -> str:
     return "<PATH>"
 
 
+# 줄 맨 앞에 있을 때만 traceback으로 본다. 로그·DB를 출력해서 줄 중간에 섞인 글자는 아님
+_TRACEBACK = re.compile(r"^Traceback \(most recent call last\)", re.M)
+
+
+def has_traceback(text: str) -> bool:
+    return bool(_TRACEBACK.search(text))
+
+
 def last_traceback(text: str) -> tuple[str, str] | None:
     """마지막 파이썬 traceback의 (마지막 코드 줄, 예외 줄). 앞뒤에 섞인 다른 출력은 버린다."""
-    start = text.rfind("Traceback (most recent call last)")
-    if start < 0:
+    found = list(_TRACEBACK.finditer(text))
+    if not found:
         return None
+    start = found[-1].start()
     code = ""
     for line in text[start:].split("\n")[1:]:
         if line.startswith((" ", "\t")):
